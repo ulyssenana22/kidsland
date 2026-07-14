@@ -28,7 +28,9 @@ public class RideCardPanel extends JPanel {
         imageLabel.setPreferredSize(new Dimension(260, 125));
 
         try {
-            File imageFile = new File("images/" + option.getRide().getImagePath());
+            File imageFile = new File("kidsland/images/" + option.getRide().getImagePath());
+            System.out.println("Image searched at: " + imageFile.getAbsolutePath());
+            System.out.println("Image exists: " + imageFile.exists());
             if (imageFile.exists()) {
                 ImageIcon icon = new ImageIcon(imageFile.getAbsolutePath());
                 Image scaled = icon.getImage().getScaledInstance(260, 125, Image.SCALE_SMOOTH);

@@ -181,3 +181,27 @@ INSERT INTO payment (booking_id, amount, payment_method, payment_date, status) V
 (4, 15.00, 'credit_card', '2026-06-26 15:05:00', 'failed'),
 (5, 10.00, 'paypal', '2026-06-26 16:05:00', 'success'),
 (6, 6.00, 'debit_card', '2026-06-26 17:05:00', 'refunded');
+
+CREATE OR REPLACE VIEW v_popular_rides AS
+SELECT r.ride_id, r.name, COALESCE(SUM(bi.quantity), 0) AS tickets_sold,
+       COALESCE(SUM(bi.subtotal), 0) AS revenue
+FROM ride r
+LEFT JOIN booking_item bi ON r.ride_id = bi.ride_id
+GROUP BY r.ride_id, r.name
+ORDER BY tickets_sold DESC;
+
+CREATE OR REPLACE VIEW v_revenue_by_day AS
+SELECT DATE(payment_date) AS payment_day, COALESCE(SUM(amount), 0) AS revenue
+FROM payment
+WHERE status = 'success'
+GROUP BY DATE(payment_date)
+ORDER BY payment_day DESC;
+
+CREATE OR REPLACE VIEW v_customer_activity AS
+SELECT c.customer_id, c.name, c.email, c.customer_type,
+       COUNT(b.booking_id) AS number_of_bookings,
+       COALESCE(SUM(b.total_amount), 0) AS total_spent
+FROM customer c
+LEFT JOIN booking b ON c.customer_id = b.customer_id
+GROUP BY c.customer_id, c.name, c.email, c.customer_type
+ORDER BY total_spent DESC;

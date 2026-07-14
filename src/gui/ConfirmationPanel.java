@@ -8,6 +8,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 
 public class ConfirmationPanel extends JPanel {
@@ -40,9 +41,24 @@ public class ConfirmationPanel extends JPanel {
 
         add(details, BorderLayout.CENTER);
 
+        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bottom.setBackground(Theme.LIGHT);
+
+        JButton historyButton = new JButton("View my transactions");
         JButton homeButton = new JButton("Back to home");
+
+        bottom.add(historyButton);
+        bottom.add(homeButton);
+        add(bottom, BorderLayout.SOUTH);
+
+        historyButton.addActionListener(e -> {
+            if (frame.getSession().getCustomer() != null) {
+                frame.showCustomerDashboard();
+            } else {
+                frame.showWelcome();
+            }
+        });
         homeButton.addActionListener(e -> frame.showWelcome());
-        add(homeButton, BorderLayout.SOUTH);
     }
 
     public void setBookingResult(BookingResult result) {

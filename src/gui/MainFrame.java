@@ -28,10 +28,12 @@ public class MainFrame extends JFrame {
     private final PaymentPanel paymentPanel;
     private final ConfirmationPanel confirmationPanel;
     private final DashboardPanel dashboardPanel;
+    private final CustomerDashboardPanel customerDashboardPanel;
+    private final RideManagementPanel rideManagementPanel;
 
     public MainFrame() {
         setTitle("KidsLand Ticket Booking Application");
-        setSize(1100, 720);
+        setSize(1000, 500);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -43,6 +45,8 @@ public class MainFrame extends JFrame {
         paymentPanel = new PaymentPanel(this);
         confirmationPanel = new ConfirmationPanel(this);
         dashboardPanel = new DashboardPanel(this);
+        customerDashboardPanel = new CustomerDashboardPanel(this);
+        rideManagementPanel = new RideManagementPanel(this);
 
         rootPanel.add(welcomePanel, "welcome");
         rootPanel.add(memberLoginPanel, "memberLogin");
@@ -52,6 +56,8 @@ public class MainFrame extends JFrame {
         rootPanel.add(paymentPanel, "payment");
         rootPanel.add(confirmationPanel, "confirmation");
         rootPanel.add(dashboardPanel, "dashboard");
+        rootPanel.add(customerDashboardPanel, "customerDashboard");
+        rootPanel.add(rideManagementPanel, "rideManagement");
 
         add(rootPanel);
         showWelcome();
@@ -81,12 +87,26 @@ public class MainFrame extends JFrame {
     public void showDashboard(AuthResult result) {
         if ("employee".equals(result.getRole())) {
             session.loginEmployee((Employee) result.getUser());
-            dashboardPanel.refreshEmployeeDashboard();
-            cardLayout.show(rootPanel, "dashboard");
+            showEmployeeDashboard();
         } else if ("member".equals(result.getRole())) {
             session.loginCustomer((MemberCustomer) result.getUser());
-            showRideBrowser();
+            showCustomerDashboard();
         }
+    }
+
+    public void showEmployeeDashboard() {
+        dashboardPanel.refreshEmployeeDashboard();
+        cardLayout.show(rootPanel, "dashboard");
+    }
+
+    public void showCustomerDashboard() {
+        customerDashboardPanel.refresh();
+        cardLayout.show(rootPanel, "customerDashboard");
+    }
+
+    public void showRideManagement() {
+        rideManagementPanel.refresh();
+        cardLayout.show(rootPanel, "rideManagement");
     }
 
     public void showRideBrowser() {

@@ -1,0 +1,179 @@
+DROP DATABASE IF EXISTS kidsland;
+CREATE DATABASE kidsland;
+USE kidsland;
+
+CREATE TABLE customer (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    customer_type ENUM('guest', 'member') NOT NULL
+);
+
+CREATE TABLE member (
+    member_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    member_type ENUM('regular', 'senior', 'child') NOT NULL,
+    join_date DATE NOT NULL,
+    CONSTRAINT fk_member_customer
+        FOREIGN KEY (customer_id) REFERENCES customer(customer_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE employee (
+    employee_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    hire_date DATE NOT NULL
+);
+
+CREATE TABLE ride (
+    ride_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    type VARCHAR(50),
+    min_height_cm INT,
+    max_capacity INT,
+    duration_minutes INT,
+    base_price DECIMAL(10,2),
+    status ENUM('active', 'maintenance', 'closed') DEFAULT 'active',
+    image_path VARCHAR(255)
+);
+
+CREATE TABLE ride_availability (
+    availability_id INT AUTO_INCREMENT PRIMARY KEY,
+    ride_id INT NOT NULL,
+    available_date DATE NOT NULL,
+    time_slot TIME NOT NULL,
+    available_spots INT NOT NULL,
+    CONSTRAINT fk_availability_ride
+        FOREIGN KEY (ride_id) REFERENCES ride(ride_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE booking (
+    booking_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    booking_date DATETIME NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    payment_status ENUM('pending', 'completed', 'cancelled') DEFAULT 'pending',
+    CONSTRAINT fk_booking_customer
+        FOREIGN KEY (customer_id) REFERENCES customer(customer_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE booking_item (
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT NOT NULL,
+    ride_id INT NOT NULL,
+    ride_date DATE NOT NULL,
+    quantity INT NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    discount_amount DECIMAL(10,2) DEFAULT 0.00,
+    subtotal DECIMAL(10,2) NOT NULL,
+    CONSTRAINT fk_item_booking
+        FOREIGN KEY (booking_id) REFERENCES booking(booking_id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_item_ride
+        FOREIGN KEY (ride_id) REFERENCES ride(ride_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE discount (
+    discount_id INT AUTO_INCREMENT PRIMARY KEY,
+    member_type ENUM('regular', 'senior', 'child') NOT NULL,
+    discount_percentage DECIMAL(5,2) NOT NULL,
+    description VARCHAR(255),
+    valid_from DATE NOT NULL,
+    valid_to DATE NOT NULL
+);
+
+CREATE TABLE payment (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT NOT NULL UNIQUE,
+    amount DECIMAL(10,2) NOT NULL,
+    payment_method ENUM('credit_card', 'debit_card', 'paypal') NOT NULL,
+    payment_date DATETIME NOT NULL,
+    status ENUM('success', 'failed', 'refunded') DEFAULT 'success',
+    CONSTRAINT fk_payment_booking
+        FOREIGN KEY (booking_id) REFERENCES booking(booking_id)
+        ON DELETE CASCADE
+);
+
+-- Sample records: CUSTOMER
+INSERT INTO customer (name, email, phone, customer_type) VALUES
+('Paul Ekwenkou', 'paul@example.com', '0711111111', 'member'),
+('Ana Martin', 'ana@example.com', '0722222222', 'member'),
+('Tom Kelly', 'tom@example.com', '0733333333', 'member'),
+('Sarah Guest', 'sarah.guest@example.com', '0744444444', 'guest'),
+('John Guest', 'john.guest@example.com', '0755555555', 'guest'),
+('Lina Guest', 'lina.guest@example.com', '0766666666', 'guest');
+
+-- Sample records: MEMBER
+INSERT INTO member (customer_id, password_hash, member_type, join_date) VALUES
+(1, '5600376e863d2f57a053518f324ad3840b0bc2348b573af281a7b7cbe7a228c6', 'regular', '2026-01-10'),
+(2, '5600376e863d2f57a053518f324ad3840b0bc2348b573af281a7b7cbe7a228c6', 'senior', '2026-02-05'),
+(3, '5600376e863d2f57a053518f324ad3840b0bc2348b573af281a7b7cbe7a228c6', 'child', '2026-03-12');
+
+-- Sample records: EMPLOYEE
+INSERT INTO employee (name, email, password_hash, role, hire_date) VALUES
+('Admin User', 'admin@kidsland.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Manager', '2025-09-01'),
+('Ride Manager', 'rides@kidsland.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Ride Manager', '2025-10-10'),
+('Booking Agent', 'booking@kidsland.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Booking Agent', '2025-11-20'),
+('Customer Agent', 'customers@kidsland.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Customer Service', '2026-01-15'),
+('Report Analyst', 'reports@kidsland.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Analyst', '2026-02-01'),
+('Discount Manager', 'discounts@kidsland.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Discount Manager', '2026-03-01');
+
+-- Sample records: RIDE
+INSERT INTO ride (name, description, type, min_height_cm, max_capacity, duration_minutes, base_price, status, image_path) VALUES
+('Roller Coaster', 'Fast thrill ride with loops.', 'Thrill', 120, 24, 3, 15.00, 'active', 'images/roller_coaster.jpg'),
+('Bumper Cars', 'Family car ride.', 'Family', 90, 20, 5, 8.00, 'active', 'images/bumper_cars.jpg'),
+('Water Slide', 'Water attraction for hot days.', 'Water', 100, 12, 2, 12.00, 'active', 'images/water_slide.jpg'),
+('Carousel', 'Classic ride for children.', 'Kids', 0, 30, 4, 6.00, 'active', 'images/carousel.jpg'),
+('Ferris Wheel', 'Large wheel with park view.', 'Family', 0, 40, 8, 10.00, 'active', 'images/ferris_wheel.jpg'),
+('Haunted House', 'Dark indoor scary attraction.', 'Thrill', 110, 16, 6, 9.50, 'maintenance', 'images/haunted_house.jpg');
+
+-- Sample records: RIDE_AVAILABILITY
+INSERT INTO ride_availability (ride_id, available_date, time_slot, available_spots) VALUES
+(1, '2026-06-29', '10:00:00', 24),
+(2, '2026-06-29', '10:30:00', 20),
+(3, '2026-06-29', '11:00:00', 12),
+(4, '2026-06-29', '11:30:00', 30),
+(5, '2026-06-29', '12:00:00', 40),
+(6, '2026-06-29', '12:30:00', 0);
+
+-- Sample records: DISCOUNT
+INSERT INTO discount (member_type, discount_percentage, description, valid_from, valid_to) VALUES
+('regular', 10.00, 'Regular member discount', '2026-01-01', '2026-12-31'),
+('senior', 20.00, 'Senior member discount', '2026-01-01', '2026-12-31'),
+('child', 30.00, 'Child member discount', '2026-01-01', '2026-12-31');
+
+-- Sample records: BOOKING
+INSERT INTO booking (customer_id, booking_date, total_amount, payment_status) VALUES
+(1, '2026-06-20 10:00:00', 27.00, 'completed'),
+(2, '2026-06-20 11:00:00', 12.80, 'completed'),
+(3, '2026-06-21 14:00:00', 8.40, 'completed'),
+(4, '2026-06-21 15:00:00', 15.00, 'pending'),
+(5, '2026-06-22 16:00:00', 10.00, 'completed'),
+(6, '2026-06-22 17:00:00', 6.00, 'cancelled');
+
+-- Sample records: BOOKING_ITEM
+INSERT INTO booking_item (booking_id, ride_id, ride_date, quantity, unit_price, discount_amount, subtotal) VALUES
+(1, 1, '2026-06-29', 2, 15.00, 3.00, 27.00),
+(2, 2, '2026-06-29', 2, 8.00, 3.20, 12.80),
+(3, 3, '2026-06-29', 1, 12.00, 3.60, 8.40),
+(4, 1, '2026-06-29', 1, 15.00, 0.00, 15.00),
+(5, 5, '2026-06-29', 1, 10.00, 0.00, 10.00),
+(6, 4, '2026-06-29', 1, 6.00, 0.00, 6.00);
+
+-- Sample records: PAYMENT
+INSERT INTO payment (booking_id, amount, payment_method, payment_date, status) VALUES
+(1, 27.00, 'credit_card', '2026-06-20 10:05:00', 'success'),
+(2, 12.80, 'debit_card', '2026-06-20 11:05:00', 'success'),
+(3, 8.40, 'paypal', '2026-06-21 14:05:00', 'success'),
+(4, 15.00, 'credit_card', '2026-06-21 15:05:00', 'failed'),
+(5, 10.00, 'paypal', '2026-06-22 16:05:00', 'success'),
+(6, 6.00, 'debit_card', '2026-06-22 17:05:00', 'refunded');

@@ -1,0 +1,12 @@
+out/
+*.class
+.idea/
+*.iml
+
+.DS_Store
+Thumbs.db
+
+target/
+build/
+
+*.log
